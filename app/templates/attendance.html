@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if mode == "checkin" %}
+<div class="page-heading">
+  <div>
+    <h1 class="h3 mb-1">上下班打卡</h1>
+    <p class="text-muted mb-0">选择在职员工后执行上班或下班打卡。</p>
+  </div>
+</div>
+
+{% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+<div class="section-panel check-panel">
+  <form method="post" id="attendanceForm">
+    <label class="form-label">员工</label>
+    <select class="form-select form-select-lg mb-3" name="employee_id" required>
+      <option value="">请选择员工</option>
+      {% for employee in employees %}
+      <option value="{{ employee.id }}">{{ employee.name }} - {{ employee.employee_no }} - {{ employee.department }}</option>
+      {% endfor %}
+    </select>
+    <div class="d-flex gap-3">
+      <button class="btn btn-primary btn-lg" type="submit" formaction="/attendance/checkin">上班打卡</button>
+      <button class="btn btn-outline-primary btn-lg" type="submit" formaction="/attendance/checkout">下班打卡</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+{% if mode == "history" %}
+<div class="page-heading">
+  <div>
+    <h1 class="h3 mb-1">考勤记录</h1>
+    <p class="text-muted mb-0">按员工或日期筛选每日打卡记录。</p>
+  </div>
+</div>
+
+<div class="section-panel mb-3">
+  <form class="row g-3 align-items-end" method="get" action="/attendance/history">
+    <div class="col-md-5">
+      <label class="form-label">员工</label>
+      <select class="form-select" name="employee_id">
+        <option value="">全部员工</option>
+        {% for employee in employees %}
+        <option value="{{ employee.id }}" {% if selected_employee_id == employee.id %}selected{% endif %}>{{ employee.name }} - {{ employee.employee_no }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">日期</label>
+      <input class="form-control" type="date" name="work_date" value="{{ selected_work_date or '' }}">
+    </div>
+    <div class="col-md-3">
+      <button class="btn btn-primary w-100" type="submit">查询</button>
+    </div>
+  </form>
+</div>
+
+<div class="table-responsive section-panel">
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>姓名</th>
+        <th>工号</th>
+        <th>日期</th>
+        <th>上班时间</th>
+        <th>下班时间</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in records %}
+      <tr>
+        <td>{{ record.employee.name }}</td>
+        <td>{{ record.employee.employee_no }}</td>
+        <td>{{ record.work_date }}</td>
+        <td>{{ record.check_in_time.strftime("%H:%M:%S") }}</td>
+        <td>{{ record.check_out_time.strftime("%H:%M:%S") if record.check_out_time else "未打卡" }}</td>
+      </tr>
+      {% else %}
+      <tr><td class="text-center text-muted py-4" colspan="5">暂无记录。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if mode == "monthly" %}
+<div class="page-heading">
+  <div>
+    <h1 class="h3 mb-1">月度统计</h1>
+    <p class="text-muted mb-0">按自然月统计出勤、迟到和缺勤。</p>
+  </div>
+</div>
+
+<div class="section-panel mb-3">
+  <form class="row g-3 align-items-end" method="get" action="/report/monthly">
+    <div class="col-md-4">
+      <label class="form-label">年份</label>
+      <input class="form-control" type="number" name="year" value="{{ year }}" min="2000" max="2100" required>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">月份</label>
+      <input class="form-control" type="number" name="month" value="{{ month }}" min="1" max="12" required>
+    </div>
+    <div class="col-md-4">
+      <button class="btn btn-primary w-100" type="submit">生成统计</button>
+    </div>
+  </form>
+</div>
+
+<div class="table-responsive section-panel">
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>姓名</th>
+        <th>工号</th>
+        <th>部门</th>
+        <th>出勤天数</th>
+        <th>迟到次数</th>
+        <th>缺勤次数</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in monthly_rows %}
+      <tr>
+        <td>{{ row.employee_name }}</td>
+        <td>{{ row.employee_no }}</td>
+        <td>{{ row.department }}</td>
+        <td>{{ row.attendance_days }}</td>
+        <td>{{ row.late_count }}</td>
+        <td>{{ row.absence_days }}</td>
+      </tr>
+      {% else %}
+      <tr><td class="text-center text-muted py-4" colspan="6">暂无员工数据。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1 class="h3 mb-1">系统首页</h1>
+    <p class="text-muted mb-0">查看今日考勤概览，快速进入常用操作。</p>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="metric-card">
+      <div class="metric-label">员工总数</div>
+      <div class="metric-value">{{ summary.total_employees }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="metric-card">
+      <div class="metric-label">在职员工</div>
+      <div class="metric-value">{{ summary.active_employees }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="metric-card">
+      <div class="metric-label">今日打卡</div>
+      <div class="metric-value">{{ summary.today_records }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="metric-card">
+      <div class="metric-label">今日迟到</div>
+      <div class="metric-value">{{ summary.late_count }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="quick-actions">
+  <a class="btn btn-primary" href="/attendance/checkin">进入打卡</a>
+  <a class="btn btn-outline-primary" href="/employees">维护员工</a>
+  <a class="btn btn-outline-secondary" href="/attendance/history">查看记录</a>
+  <a class="btn btn-outline-secondary" href="/report/monthly">月度统计</a>
+</div>
+{% endblock %}

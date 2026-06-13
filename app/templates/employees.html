@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1 class="h3 mb-1">员工管理</h1>
+    <p class="text-muted mb-0">维护员工基础信息，工号不可重复。</p>
+  </div>
+</div>
+
+{% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="section-panel">
+      <h2 class="h5 mb-3">{{ "编辑员工" if edit_employee else "新增员工" }}</h2>
+      <form method="post" action="{{ '/employees/' ~ edit_employee.id ~ '/edit' if edit_employee else '/employees' }}">
+        <div class="mb-3">
+          <label class="form-label">姓名</label>
+          <input class="form-control" name="name" value="{{ edit_employee.name if edit_employee else '' }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">工号</label>
+          <input class="form-control" name="employee_no" value="{{ edit_employee.employee_no if edit_employee else '' }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">部门</label>
+          <input class="form-control" name="department" value="{{ edit_employee.department if edit_employee else '' }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">入职日期</label>
+          <input class="form-control" type="date" name="hire_date" value="{{ edit_employee.hire_date if edit_employee else '' }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">状态</label>
+          <select class="form-select" name="status">
+            {% set current_status = edit_employee.status if edit_employee else '在职' %}
+            <option value="在职" {% if current_status == '在职' %}selected{% endif %}>在职</option>
+            <option value="离职" {% if current_status == '离职' %}selected{% endif %}>离职</option>
+          </select>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" type="submit">{{ "保存修改" if edit_employee else "新增员工" }}</button>
+          {% if edit_employee %}<a class="btn btn-outline-secondary" href="/employees">取消</a>{% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="table-responsive section-panel">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>姓名</th>
+            <th>工号</th>
+            <th>部门</th>
+            <th>入职日期</th>
+            <th>状态</th>
+            <th class="text-end">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for employee in employees %}
+          <tr>
+            <td>{{ employee.name }}</td>
+            <td>{{ employee.employee_no }}</td>
+            <td>{{ employee.department }}</td>
+            <td>{{ employee.hire_date }}</td>
+            <td><span class="badge text-bg-{{ 'success' if employee.status == '在职' else 'secondary' }}">{{ employee.status }}</span></td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" href="/employees?edit_id={{ employee.id }}">编辑</a>
+              <form class="d-inline" method="post" action="/employees/{{ employee.id }}/delete" data-confirm="确认删除该员工？">
+                <button class="btn btn-sm btn-outline-danger" type="submit">删除</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td class="text-center text-muted py-4" colspan="6">暂无员工，请先新增。</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
